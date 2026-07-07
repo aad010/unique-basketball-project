@@ -1,7 +1,15 @@
 const express = require("express");
 const router = express.Router();
 
-const OVERPASS_URL = "https://overpass-api.de/api/interpreter";
+// The main instance (overpass-api.de) is a shared free resource that
+// regularly returns 504s under load. These mirrors serve the same OSM data
+// from separate servers, so a timeout on one doesn't have to fail the
+// request — see fetchOverpass below.
+const OVERPASS_URLS = [
+  "https://overpass-api.de/api/interpreter",
+  "https://overpass.kumi.systems/api/interpreter",
+  "https://overpass.openstreetmap.ru/api/interpreter",
+];
 const NOMINATIM_REVERSE_URL = "https://nominatim.openstreetmap.org/reverse";
 const PHOTON_URL = "https://photon.komoot.io/api/";
 // Overpass and Nominatim are OpenStreetMap services that require an
@@ -61,6 +69,31 @@ function formatPhotonResult(props) {
   return parts.join(", ");
 }
 
+// Tries each Overpass mirror in turn, returning the first one that answers
+// successfully. Only moves on to the next mirror on a failed response or a
+// network error — not on a slow-but-eventually-successful one.
+async function fetchOverpass(query) {
+  let lastError;
+  for (const url of OVERPASS_URLS) {
+    try {
+      const resp = await fetch(url, {
+        method: "POST",
+        // Overpass returns 406 without an explicit Accept header.
+        headers: { "Content-Type": "text/plain", Accept: "*/*", ...OSM_HEADERS },
+        body: query,
+      });
+      if (!resp.ok) {
+        lastError = new Error(`Overpass request failed (${resp.status})`);
+        continue;
+      }
+      return await resp.json();
+    } catch (err) {
+      lastError = err;
+    }
+  }
+  throw lastError;
+}
+
 // GET /api/courts/nearby?lat=&lng=&radius=  (radius in meters, defaults to 8000, capped at 20000)
 router.get("/nearby", async (req, res) => {
   const lat = parseFloat(req.query.lat);
@@ -79,16 +112,7 @@ router.get("/nearby", async (req, res) => {
   const query = `[out:json][timeout:25];(node["sport"="basketball"](around:${radius},${lat},${lng});way["sport"="basketball"](around:${radius},${lat},${lng}););out center;`;
 
   try {
-    const resp = await fetch(OVERPASS_URL, {
-      method: "POST",
-      // Overpass returns 406 without an explicit Accept header.
-      headers: { "Content-Type": "text/plain", Accept: "*/*", ...OSM_HEADERS },
-      body: query,
-    });
-    if (!resp.ok) {
-      throw new Error(`Overpass request failed (${resp.status})`);
-    }
-    const raw = await resp.json();
+    const raw = await fetchOverpass(query);
     const courts = (raw.elements || [])
       .map((el) => ({
         id: el.id,
