@@ -9,6 +9,10 @@ a courts near you finder using real map data, and (where this project
 started) a simple MERN app for tracking your own teams, rosters, and player
 stats.
 
+## Demo
+
+[Video walkthrough coming soon]
+
 ## Features
 
 - **Live NBA scores** for any date, with auto refreshing live clocks during
@@ -67,7 +71,7 @@ client/              React frontend (Vite)
                           OnThisDayWidget, TeamCard, SeasonPicker
 ```
 
-## Getting started
+## How to run it
 
 ### 1. MongoDB
 
