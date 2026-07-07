@@ -11,7 +11,7 @@ stats.
 
 ## Demo
 
-[Video walkthrough coming soon]
+Video walkthough: https://youtu.be/T35S1tbbBdA
 
 ## Features
 
