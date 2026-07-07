@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: basketball-nba-service
+    runtime: python
+    plan: free
+    rootDir: nba-service
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app --bind 0.0.0.0:$PORT --worker-class gthread --workers 1 --threads 4 --timeout 120
+
+  - type: web
+    name: basketball-server
+    runtime: node
+    plan: free
+    rootDir: server
+    buildCommand: npm install
+    startCommand: npm start
+    envVars:
+      - key: MONGO_URI
+        sync: false
+      - key: NBA_SERVICE_URL
+        sync: false
