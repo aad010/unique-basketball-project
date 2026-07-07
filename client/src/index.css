@@ -1,0 +1,2193 @@
+:root {
+  /* Color */
+  --bg: #f2f5f8;
+  --surface: #ffffff;
+  --surface-raised: #e9eef3;
+  --hardwood: #b8763f;
+  --hardwood-dim: #d9bb98;
+  --amber: #ffb627;
+  /* #c2660c measured 4.04:1 on white — below the 4.5:1 WCAG AA threshold at
+     the small sizes (11-13px) this is used at for links/badges/distances
+     throughout the site. Darkened to 5.2:1 while keeping the same hue. */
+  --accent: #a7580a;
+  --on-accent: #191308;
+  --win: #2f9d63;
+  --loss: #d1432c;
+  --text: #171b1f;
+  --text-muted: #5c6673;
+  --line: #dde3e9;
+
+  /* Type */
+  --font-display: "Oswald", "Arial Narrow", sans-serif;
+  --font-body: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-score: "Chakra Petch", "Courier New", monospace;
+  --font-hero: "Poppins", "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+
+  color-scheme: light;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+#root {
+  display: flex;
+  flex-direction: column;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  background-image: radial-gradient(circle at 50% 0%, #ffffff 0%, var(--bg) 55%);
+  color: var(--text);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button {
+  font-family: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--amber);
+  outline-offset: 2px;
+}
+
+.app-shell {
+  max-width: 1080px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 0 24px 64px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ---------- Top scoreboard bar ---------- */
+
+.scoreboard-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 24px;
+  margin-bottom: 32px;
+  border-bottom: 1px solid var(--line);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.brand-mark {
+  font-family: var(--font-score);
+  font-size: 13px;
+  letter-spacing: 0.18em;
+  color: var(--accent);
+  border: 1px solid var(--hardwood-dim);
+  border-radius: 3px;
+  padding: 3px 6px;
+}
+
+.brand-name {
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.brand-name span {
+  color: var(--hardwood);
+}
+
+nav.scoreboard-nav {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+nav.scoreboard-nav a {
+  font-family: var(--font-display);
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  padding: 8px 14px;
+  border-radius: 4px;
+  transition: color 0.15s ease, background 0.15s ease;
+}
+
+nav.scoreboard-nav a:hover {
+  color: var(--text);
+  background: var(--surface);
+}
+
+nav.scoreboard-nav a.active {
+  color: var(--on-accent);
+  background: var(--amber);
+}
+
+.nav-dropdown {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+/* Invisible bridge over the gap between the trigger and the panel below it
+   — without this, moving the mouse from one to the other crosses a strip
+   that's outside both elements' hit area, firing mouseleave and closing the
+   panel before the pointer arrives. Absolutely positioned so it doesn't
+   affect .nav-dropdown's own box height/alignment.
+   pointer-events stays off unless the dropdown is already open — this strip
+   sits below the header, wide enough to reach neighboring nav items (e.g.
+   "Manage Your Team"), so left always-on it would silently reopen the NBA
+   menu whenever the cursor passed through on its way down into the page. */
+.nav-dropdown::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: 0;
+  min-width: 160px;
+  height: 6px;
+  pointer-events: none;
+}
+
+.nav-dropdown.open::after {
+  pointer-events: auto;
+}
+
+.nav-dropdown-trigger {
+  font-family: var(--font-display);
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  background: none;
+  border: none;
+  padding: 8px 14px;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: color 0.15s ease, background 0.15s ease;
+}
+
+.nav-dropdown-trigger:hover {
+  color: var(--text);
+  background: var(--surface);
+}
+
+.nav-dropdown-trigger.active {
+  color: var(--on-accent);
+  background: var(--amber);
+}
+
+.nav-dropdown-panel {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  min-width: 160px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  box-shadow: 0 8px 24px rgba(23, 27, 31, 0.12);
+  z-index: 20;
+  overflow: hidden;
+}
+
+.nav-dropdown-option {
+  display: block;
+  padding: 10px 14px;
+  font-family: var(--font-display);
+  font-size: 13px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--text);
+  transition: background 0.15s ease;
+}
+
+.nav-dropdown-option:hover {
+  background: var(--surface-raised);
+}
+
+.nav-dropdown-option.active {
+  color: var(--accent);
+}
+
+/* ---------- Page heading ---------- */
+
+.page-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  margin-bottom: 24px;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.page-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.page-title {
+  font-family: var(--font-display);
+  font-size: 32px;
+  text-transform: uppercase;
+  letter-spacing: 0.01em;
+  margin: 0;
+}
+
+.page-subtitle {
+  font-size: 14px;
+  color: var(--text-muted);
+  margin-top: 4px;
+}
+
+/* ---------- Buttons & inputs ---------- */
+
+.btn {
+  font-family: var(--font-display);
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  border: 1px solid var(--hardwood);
+  background: transparent;
+  color: var(--text);
+  padding: 10px 18px;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.btn:disabled:hover {
+  background: transparent;
+  color: var(--text);
+}
+
+.btn:hover {
+  background: var(--hardwood);
+  color: var(--on-accent);
+}
+
+.btn-primary {
+  background: var(--amber);
+  border-color: var(--amber);
+  color: var(--on-accent);
+  font-weight: 600;
+}
+
+.btn-primary:hover {
+  background: #ffc861;
+  border-color: #ffc861;
+}
+
+.btn-ghost {
+  border-color: var(--line);
+  color: var(--text-muted);
+}
+
+.btn-ghost:hover {
+  background: var(--surface-raised);
+  color: var(--text);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+
+.standings-filters {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.standings-filters .field {
+  min-width: 180px;
+}
+
+.field label {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+}
+
+.field input,
+.field select {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  color: var(--text);
+  padding: 10px 12px;
+  border-radius: 4px;
+  font-size: 14px;
+  font-family: var(--font-body);
+}
+
+.field input:focus,
+.field select:focus {
+  border-color: var(--amber);
+}
+
+/* ---------- Cards ---------- */
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 18px;
+}
+
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 16px;
+}
+
+/* Team card: trading-card treatment with a hardwood footer strip */
+.team-card {
+  position: relative;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  overflow: hidden;
+  transition: transform 0.15s ease, border-color 0.15s ease;
+  display: block;
+}
+
+.team-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--hardwood);
+}
+
+.team-card-body {
+  padding: 18px 18px 14px;
+}
+
+.team-card-name {
+  font-family: var(--font-display);
+  font-size: 19px;
+  text-transform: uppercase;
+  margin: 0 0 2px;
+}
+
+.team-card-city {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.team-card-record {
+  margin-top: 14px;
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.record-digits {
+  font-family: var(--font-score);
+  font-size: 26px;
+  color: var(--accent);
+  letter-spacing: 0.02em;
+}
+
+.record-label {
+  font-size: 11px;
+  color: var(--text-muted);
+  text-transform: uppercase;
+}
+
+.team-card-footer {
+  height: 6px;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--hardwood) 0px,
+    var(--hardwood) 18px,
+    var(--hardwood-dim) 18px,
+    var(--hardwood-dim) 20px
+  );
+}
+
+/* ---------- Jersey chip ---------- */
+
+.jersey-chip {
+  width: 34px;
+  height: 34px;
+  min-width: 34px;
+  border-radius: 50%;
+  background: var(--surface-raised);
+  border: 1px solid var(--hardwood);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-score);
+  font-size: 13px;
+  color: var(--accent);
+  object-fit: cover;
+}
+
+/* ---------- Box score table ---------- */
+
+/* .box-score cells are `white-space: nowrap` (so stat columns stay aligned
+   instead of wrapping), which means the table needs its natural content
+   width rather than shrinking to the viewport — on narrow screens that was
+   overflowing the whole page horizontally. Scope the scroll to the table
+   itself instead. */
+.table-scroll {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.box-score {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.box-score th,
+.box-score td {
+  padding: 10px 8px;
+  text-align: right;
+  border-bottom: 1px solid var(--line);
+  white-space: nowrap;
+}
+
+.box-score th {
+  font-family: var(--font-display);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+.box-score td.stat-num,
+.box-score th.stat-num {
+  font-family: var(--font-score);
+}
+
+.box-score td:first-child,
+.box-score th:first-child {
+  text-align: left;
+}
+
+.box-score tbody tr {
+  cursor: pointer;
+  transition: background 0.12s ease;
+}
+
+.box-score tbody tr:hover {
+  background: var(--surface-raised);
+}
+
+.player-name-cell {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* ---------- Empty / error states ---------- */
+
+.empty-state {
+  border: 1px dashed var(--line);
+  border-radius: 8px;
+  padding: 40px 20px;
+  text-align: center;
+  color: var(--text-muted);
+}
+
+.empty-state h3 {
+  font-family: var(--font-display);
+  color: var(--text);
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+
+.error-banner {
+  background: rgba(224, 101, 79, 0.12);
+  border: 1px solid var(--loss);
+  color: var(--loss);
+  padding: 10px 14px;
+  border-radius: 4px;
+  font-size: 13px;
+  margin-bottom: 16px;
+}
+
+/* ---------- Leaderboard ---------- */
+
+.leaderboard-row {
+  display: grid;
+  grid-template-columns: 32px 1fr auto;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 8px;
+  border-bottom: 1px solid var(--line);
+}
+
+.leaderboard-rank {
+  font-family: var(--font-score);
+  color: var(--text-muted);
+  font-size: 14px;
+}
+
+.standings-rank {
+  font-family: var(--font-score);
+  color: var(--text-muted);
+  font-size: 13px;
+  min-width: 18px;
+}
+
+.leaderboard-rank.top {
+  color: var(--accent);
+}
+
+.leaderboard-value {
+  font-family: var(--font-score);
+  font-size: 20px;
+  color: var(--accent);
+}
+
+.leaderboard-name {
+  font-family: var(--font-display);
+  font-size: 15px;
+  text-transform: uppercase;
+}
+
+.leaderboard-team {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.stat-tabs {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 18px;
+  flex-wrap: wrap;
+}
+
+.stat-tab {
+  font-family: var(--font-display);
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  color: var(--text-muted);
+  background: transparent;
+  cursor: pointer;
+}
+
+.stat-tab.active {
+  background: var(--amber);
+  border-color: var(--amber);
+  color: var(--on-accent);
+}
+
+/* ---------- Modal ---------- */
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(10, 12, 14, 0.7);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  z-index: 50;
+}
+
+.modal {
+  position: relative;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 24px;
+  width: 100%;
+  max-width: 420px;
+}
+
+.modal h3 {
+  font-family: var(--font-display);
+  text-transform: uppercase;
+  margin-top: 0;
+  padding-right: 24px;
+}
+
+.modal-close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: none;
+  border: none;
+  border-radius: 50%;
+  font-size: 20px;
+  line-height: 1;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.modal-close:hover {
+  color: var(--text);
+  background: var(--line);
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+/* ---------- Player header ---------- */
+
+.player-head {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-bottom: 24px;
+}
+
+.player-head .jersey-chip {
+  width: 56px;
+  height: 56px;
+  font-size: 20px;
+}
+
+.player-head-name {
+  font-family: var(--font-display);
+  font-size: 28px;
+  text-transform: uppercase;
+  margin: 0;
+}
+
+.player-head-meta {
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.averages-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(90px, 1fr));
+  gap: 1px;
+  background: var(--line);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  overflow: hidden;
+  margin-bottom: 24px;
+}
+
+.averages-strip div {
+  background: var(--surface);
+  padding: 16px 10px;
+  text-align: center;
+}
+
+.averages-strip .avg-value {
+  display: block;
+  font-family: var(--font-score);
+  font-size: 24px;
+  color: var(--accent);
+}
+
+.averages-strip .avg-label {
+  font-size: 11px;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  letter-spacing: 0.06em;
+}
+
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--text-muted);
+  margin-bottom: 18px;
+  background: none;
+  border: none;
+  padding: 0;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.back-link:hover {
+  color: var(--text);
+}
+
+.section-title {
+  font-family: var(--font-display);
+  font-size: 15px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+  margin: 32px 0 12px;
+}
+
+/* ---------- Mobile nav (hamburger) ---------- */
+
+.mobile-nav {
+  display: none;
+}
+
+.mobile-nav-toggle {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 5px;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  background: none;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.mobile-nav-toggle span {
+  display: block;
+  width: 18px;
+  height: 2px;
+  background: var(--text);
+  border-radius: 1px;
+}
+
+.mobile-nav-panel {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  min-width: 200px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  box-shadow: 0 12px 32px rgba(23, 27, 31, 0.16);
+  overflow: hidden;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+}
+
+.mobile-nav-link {
+  padding: 14px 18px;
+  font-family: var(--font-display);
+  font-size: 14px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  border-bottom: 1px solid var(--line);
+  transition: background 0.12s ease, color 0.12s ease;
+}
+
+.mobile-nav-link:last-child {
+  border-bottom: none;
+}
+
+/* "NBA" is a nested, expandable group (mirroring the desktop hover dropdown)
+   rather than a plain label — Scores/Standings/NBA Teams only show once
+   it's tapped open. */
+.mobile-nav-group-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  background: none;
+  border: none;
+  border-bottom: 1px solid var(--line);
+  cursor: pointer;
+  text-align: left;
+}
+
+.mobile-nav-chevron {
+  font-size: 18px;
+  line-height: 1;
+  color: var(--text-muted);
+  transition: transform 0.15s ease;
+}
+
+.mobile-nav-chevron.open {
+  transform: rotate(180deg);
+}
+
+.mobile-nav-sublist {
+  display: flex;
+  flex-direction: column;
+  background: var(--surface-raised);
+}
+
+.mobile-nav-sublist .mobile-nav-link {
+  padding-left: 32px;
+  font-size: 13px;
+}
+
+/* Courts Near You isn't part of the NBA group above it — a plain divider
+   line looks the same as the ones separating Scores/Standings/NBA Teams,
+   which reads as "4th item in the same list" instead of "separate top-level
+   section". Extra top margin + a heavier border breaks it away visually. */
+.mobile-nav-link-separate {
+  margin-top: 8px;
+  border-top: 1px solid var(--line);
+}
+
+.mobile-nav-link:hover {
+  background: var(--surface-raised);
+  color: var(--text);
+}
+
+.mobile-nav-link.active {
+  color: var(--on-accent);
+  background: var(--amber);
+}
+
+.mobile-nav-link.active .mobile-nav-chevron {
+  color: var(--on-accent);
+}
+
+/* Below this width the desktop nav (hover dropdown + inline links) doesn't
+   translate well to touch/narrow screens — swap it for a hamburger menu
+   instead of trying to shrink or wrap it further. */
+@media (max-width: 640px) {
+  nav.scoreboard-nav {
+    display: none;
+  }
+
+  .mobile-nav {
+    display: block;
+    position: relative;
+  }
+}
+
+/* ---------- Per-page photo backgrounds ---------- */
+
+.bg-layer {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-size: cover;
+  background-repeat: no-repeat;
+}
+
+.bg-layer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to bottom,
+    rgba(255, 255, 255, 0.55) 0%,
+    rgba(255, 255, 255, 0.82) 55%,
+    var(--bg) 92%
+  );
+}
+
+/* Teams page — chain-link fence view of a neighborhood court */
+.bg-teams {
+  background-image: url("/images/court-fence.png");
+  background-position: center 35%;
+}
+
+/* Team detail page — empty hardwood court, ready for a game */
+.bg-team {
+  background-image: url("https://images.unsplash.com/photo-1549081231-203e069916f0?auto=format&fit=crop&w=2000&q=70");
+  background-position: center 40%;
+}
+
+/* Player detail page — hoop silhouette against a sunset */
+.bg-player {
+  background-image: url("https://images.unsplash.com/photo-1626131490385-790128243155?auto=format&fit=crop&w=2000&q=70");
+  background-position: center 35%;
+}
+
+/* Leaderboard page — arena atmosphere, fans courtside */
+.bg-leaderboard {
+  background-image: url("https://images.unsplash.com/photo-1576250223658-05e6e593d8ce?auto=format&fit=crop&w=2000&q=70");
+  background-position: center 30%;
+}
+
+/* Standings page — golden-hour shot of an outdoor court */
+.bg-standings {
+  background-image: url("/images/court-street.jpg");
+  background-position: center 55%;
+}
+
+/* ---------- Home / landing page ---------- */
+/* The hero is the only content on this page now that live scores moved to
+   /nba, so center it in the remaining viewport height instead of leaving a
+   block of dead space below it on tall screens. Sized via flex (main.app-shell
+   is flex:1 inside a flex column #root) rather than a hardcoded `calc(100vh -
+   Npx)` — a guessed offset either overflows (if too small) or leaves the gap
+   it was meant to remove (if too large); flex adapts to the header's actual
+   height automatically. On short viewports the hero is simply taller than
+   the available space and the page scrolls, which is correct. */
+.home-page {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 32px;
+}
+
+.home-page .hero {
+  width: 100%;
+}
+
+/* ---------- Hero (Scores landing page) ---------- */
+
+.hero {
+  position: relative;
+  margin: -20px -24px 40px;
+  padding: 64px 24px 48px;
+  text-align: center;
+  overflow: hidden;
+  background: linear-gradient(180deg, #ffffff 0%, #e7eff6 45%, var(--bg) 100%);
+  /* Fade the hero's own box in at its edges instead of presenting a hard
+     rectangle against the page's softer background — without this, the
+     color matches at the seam but the box outline is still visible. */
+  mask-image: linear-gradient(
+      to bottom,
+      transparent 0,
+      black 56px
+    ),
+    linear-gradient(to right, transparent 0, black 40px, black calc(100% - 40px), transparent 100%);
+  mask-composite: intersect;
+  -webkit-mask-image: linear-gradient(
+      to bottom,
+      transparent 0,
+      black 56px
+    ),
+    linear-gradient(to right, transparent 0, black 40px, black calc(100% - 40px), transparent 100%);
+  -webkit-mask-composite: source-in;
+}
+
+.hero-court-illustration {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.7;
+}
+
+.hero-court-illustration svg {
+  width: 100%;
+  height: 100%;
+}
+
+/* ---------- Mini hero (NBA Teams list + detail) ---------- */
+/* Same pale gradient + court-line illustration language as the Scores
+   hero, just shorter — a compact banner rather than a full landing hero. */
+
+.mini-hero {
+  position: relative;
+  z-index: 1;
+  margin: -20px -24px 32px;
+  padding: 44px 24px;
+}
+
+/* The fade-to-transparent edge only needs to apply to the background, not
+   the whole box — masking .mini-hero itself (its real children, including
+   the season picker's dropdown) forces it onto its own compositing layer
+   in Chromium and silently breaks z-index stacking against later siblings
+   (the standings filters row was painting on top of the open dropdown
+   despite a lower z-index). Isolating the mask to this background-only
+   pseudo-element avoids that entirely. */
+.mini-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(180deg, #ffffff 0%, #e7eff6 65%, var(--bg) 100%);
+  mask-image: linear-gradient(to bottom, transparent 0, black 40px),
+    linear-gradient(to right, transparent 0, black 40px, black calc(100% - 40px), transparent 100%);
+  mask-composite: intersect;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, black 40px),
+    linear-gradient(to right, transparent 0, black 40px, black calc(100% - 40px), transparent 100%);
+  -webkit-mask-composite: source-in;
+}
+
+.mini-hero-illustration {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.65;
+}
+
+.mini-hero-illustration svg {
+  width: 100%;
+  height: 100%;
+}
+
+/* Same fix as .hero above — exclude the decorative illustration so this
+   doesn't override its `position: absolute` back to `relative`. */
+.mini-hero > *:not(.mini-hero-illustration) {
+  position: relative;
+  z-index: 1;
+}
+
+.mini-hero .back-link {
+  margin-bottom: 14px;
+}
+
+.mini-hero .page-head,
+.mini-hero .nba-team-head {
+  margin-bottom: 0;
+}
+
+/* Excludes .hero-court-illustration — it's already absolutely positioned to
+   sit behind this content, and this rule (same specificity, later in the
+   cascade) was overriding that back to `position: relative`, turning a
+   decorative background graphic into a real ~330px block that inflated the
+   whole hero's height. */
+.hero > *:not(.hero-court-illustration) {
+  position: relative;
+  z-index: 1;
+}
+
+.hero-ball {
+  width: 46px;
+  height: 46px;
+  margin: 0 auto 18px;
+  opacity: 0.92;
+}
+
+.hero-title {
+  font-family: var(--font-hero);
+  font-weight: 800;
+  font-size: 46px;
+  letter-spacing: -0.01em;
+  margin: 0;
+  line-height: 1.15;
+  color: var(--text);
+}
+
+.hero-title span {
+  display: block;
+  color: var(--accent);
+}
+
+.hero-subtitle {
+  font-size: 16px;
+  color: var(--text-muted);
+  margin-top: 14px;
+  max-width: 480px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.hero-date {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 28px;
+  font-family: var(--font-score);
+  font-size: 13px;
+  color: var(--accent);
+  border: 1px solid var(--hardwood-dim);
+  border-radius: 999px;
+  padding: 8px 18px;
+  background: rgba(255, 255, 255, 0.75);
+}
+
+.hero-links {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.hero-link-pill {
+  font-family: var(--font-display);
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--accent);
+  border: 1px solid var(--hardwood-dim);
+  border-radius: 999px;
+  padding: 9px 22px;
+  background: rgba(255, 255, 255, 0.75);
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.hero-link-pill:hover {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+.hero-link-pill-btn {
+  cursor: pointer;
+}
+
+.nba-modal-links {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.nba-modal-link {
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  color: var(--text);
+  font-size: 14px;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.nba-modal-link:hover {
+  background: var(--surface-raised);
+  border-color: var(--accent);
+}
+
+/* ---------- On This Day widget (home page) ---------- */
+
+.on-this-day {
+  width: 100%;
+  max-width: 640px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 20px 24px;
+}
+
+.on-this-day-title {
+  font-family: var(--font-display);
+  font-size: 15px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+  margin: 0 0 12px;
+  text-align: center;
+}
+
+.on-this-day-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-height: 260px;
+  overflow-y: auto;
+}
+
+.on-this-day-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 13px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+}
+
+.on-this-day-row:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.on-this-day-year {
+  font-family: var(--font-score);
+  color: var(--accent);
+  width: 44px;
+  flex-shrink: 0;
+}
+
+.on-this-day-matchup {
+  flex: 1;
+  color: var(--text);
+}
+
+.on-this-day-badge {
+  flex-shrink: 0;
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--accent);
+  border: 1px solid var(--hardwood-dim);
+  border-radius: 999px;
+  padding: 2px 9px;
+}
+
+@media (max-width: 640px) {
+  .hero {
+    padding: 64px 20px 48px;
+  }
+  .hero-title {
+    font-size: 32px;
+  }
+}
+
+/* ---------- Live Scores section (below hero) ---------- */
+
+.scores-section {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 28px;
+}
+
+.scores-section-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-family: var(--font-display);
+  font-size: 22px;
+  text-transform: uppercase;
+  letter-spacing: 0.01em;
+  margin: 0 0 20px;
+}
+
+@media (max-width: 640px) {
+  .scores-section {
+    padding: 20px 16px;
+    border-radius: 8px;
+  }
+}
+
+/* ---------- Game cards ---------- */
+
+.games-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 14px;
+}
+
+.game-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 16px 18px;
+}
+
+.game-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-display);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 12px;
+}
+
+.game-status.live {
+  color: var(--accent);
+}
+
+.game-status.live::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--amber);
+  animation: pulse-dot 1.4s ease-in-out infinite;
+}
+
+@keyframes pulse-dot {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.3; }
+}
+
+.game-status.final {
+  color: var(--text-muted);
+}
+
+.matchup-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 5px 0;
+}
+
+.matchup-team {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  font-family: var(--font-display);
+  font-size: 15px;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  color: inherit;
+}
+
+.matchup-team:hover {
+  color: var(--accent);
+}
+
+.team-logo {
+  width: 22px;
+  height: 22px;
+  object-fit: contain;
+}
+
+.matchup-score {
+  font-family: var(--font-score);
+  font-size: 20px;
+  color: var(--text);
+}
+
+.matchup-row.winner .matchup-score {
+  color: var(--accent);
+}
+
+.game-predict-btn {
+  width: 100%;
+  margin-top: 12px;
+  padding: 8px;
+  background: none;
+  border: 1px dashed var(--line);
+  border-radius: 4px;
+  font-family: var(--font-display);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: background 0.12s ease, color 0.12s ease, border-color 0.12s ease;
+}
+
+.game-predict-btn:hover {
+  background: var(--surface-raised);
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+.predict-matchup {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  margin-bottom: 14px;
+}
+
+.predict-team {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  opacity: 0.55;
+}
+
+.predict-team.favored {
+  opacity: 1;
+}
+
+.predict-team-abbr {
+  font-family: var(--font-display);
+  font-size: 15px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.predict-team-pct {
+  font-family: var(--font-score);
+  font-size: 28px;
+  color: var(--accent);
+}
+
+.predict-team:not(.favored) .predict-team-pct {
+  color: var(--text-muted);
+}
+
+.predict-vs {
+  font-size: 12px;
+  color: var(--text-muted);
+  text-transform: uppercase;
+}
+
+.predict-summary {
+  text-align: center;
+  font-size: 14px;
+  margin-bottom: 18px;
+}
+
+.predict-factors dd {
+  font-family: var(--font-score);
+  font-size: 13px;
+}
+
+.predict-disclaimer {
+  margin-top: 16px;
+  font-size: 11px;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.games-date-nav {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.games-date-pager,
+.games-date-current {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+/* Below this width the row's ~6 controls (Prev/date label/date input/Next/
+   Today/season picker) wrapped unpredictably into a scattered 3-line mess —
+   stack them cleanly instead: Prev/Next paired as a 2-up pager, everything
+   else full-width. */
+@media (max-width: 560px) {
+  .games-date-nav {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .games-date-pager {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .games-date-current {
+    justify-content: center;
+  }
+
+  .date-picker,
+  .games-date-nav .season-picker {
+    width: 100%;
+  }
+
+  /* Both need an ancestor-qualified selector (2 classes) to reliably beat
+     their own unconditional base rules (1 class, defined later in this
+     file) — equal-specificity rules resolve by source order regardless of
+     which one is behind a media query, so a plain `.season-picker-trigger`
+     override here was silently losing to its base `width: 180px`. */
+  .games-date-nav .season-picker-trigger,
+  .games-date-nav .date-input {
+    width: 100%;
+  }
+}
+
+.games-date-nav .btn {
+  padding: 8px 14px;
+}
+
+.games-date-label {
+  font-family: var(--font-score);
+  font-size: 14px;
+  color: var(--text-muted);
+}
+
+.games-season-badge {
+  font-family: var(--font-display);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--accent);
+  border: 1px solid var(--hardwood-dim);
+  border-radius: 999px;
+  padding: 4px 10px;
+}
+
+.setup-note {
+  border: 1px solid var(--hardwood-dim);
+  background: rgba(184, 118, 63, 0.08);
+  border-radius: 8px;
+  padding: 16px 18px;
+  font-size: 14px;
+  color: var(--text);
+  line-height: 1.6;
+}
+
+.setup-note code {
+  background: var(--surface-raised);
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-family: var(--font-score);
+  font-size: 13px;
+}
+
+.setup-note a {
+  color: var(--accent);
+  text-decoration: underline;
+}
+
+.season-picker {
+  position: relative;
+  margin-left: auto;
+}
+
+.season-picker-trigger {
+  width: 180px;
+  text-align: left;
+}
+
+/* .btn-ghost is transparent by default, so on the mini-hero banner the
+   decorative illustration behind it shows through — give it the same
+   translucent-white pill treatment already used for .hero-date so it reads
+   cleanly regardless of what's behind it. */
+.mini-hero .season-picker-trigger {
+  background: rgba(255, 255, 255, 0.75);
+}
+
+.season-picker-panel {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  width: 180px;
+  max-height: 172px;
+  overflow-y: auto;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  box-shadow: 0 8px 24px rgba(23, 27, 31, 0.12);
+  z-index: 20;
+}
+
+.season-picker-option {
+  display: block;
+  width: 100%;
+  text-align: left;
+  background: none;
+  border: none;
+  padding: 8px 12px;
+  font-size: 13px;
+  font-family: var(--font-body);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.season-picker-option:hover {
+  background: var(--surface-raised);
+}
+
+.offseason-note {
+  border: 1px solid var(--line);
+  background: var(--surface-raised);
+  border-radius: 8px;
+  padding: 32px 24px;
+  text-align: center;
+}
+
+.offseason-note h3 {
+  font-family: var(--font-display);
+  text-transform: uppercase;
+  margin: 0 0 8px;
+}
+
+.offseason-note p {
+  color: var(--text-muted);
+  margin: 0;
+}
+
+/* ---------- Team info modal ---------- */
+
+.team-info-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.team-info-logo {
+  width: 40px;
+  height: 40px;
+  object-fit: contain;
+}
+
+.team-info-badge {
+  font-family: var(--font-score);
+  font-size: 13px;
+  letter-spacing: 0.1em;
+  color: var(--accent);
+  border: 1px solid var(--hardwood-dim);
+  border-radius: 3px;
+  padding: 3px 8px;
+}
+
+.team-info-rows {
+  margin: 0;
+}
+
+.team-info-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.team-info-row:last-child {
+  border-bottom: none;
+}
+
+.team-info-row dt {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+}
+
+.team-info-row dd {
+  margin: 0;
+  font-size: 14px;
+  text-align: right;
+}
+
+.team-info-learn-more {
+  display: block;
+  margin-top: 16px;
+  font-size: 13px;
+  color: var(--accent);
+  text-decoration: underline;
+}
+
+@media (max-width: 640px) {
+  .season-select {
+    margin-left: 0;
+  }
+}
+
+/* ---------- NBA Teams list + detail ---------- */
+
+.nba-team-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 16px 18px;
+  transition: transform 0.15s ease, border-color 0.15s ease;
+}
+
+.nba-team-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--hardwood);
+}
+
+.nba-team-card-logo {
+  width: 40px;
+  height: 40px;
+  object-fit: contain;
+}
+
+.nba-team-card-name {
+  font-family: var(--font-display);
+  font-size: 15px;
+  text-transform: uppercase;
+  letter-spacing: 0.01em;
+}
+
+.nba-team-head {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-bottom: 24px;
+  padding-bottom: 20px;
+  border-bottom: 2px solid var(--line);
+}
+
+.nba-team-head-logo {
+  width: 64px;
+  height: 64px;
+  object-fit: contain;
+}
+
+.nba-team-bio {
+  margin-top: 28px;
+}
+
+.nba-team-bio p {
+  color: var(--text);
+  line-height: 1.6;
+}
+
+.nba-team-bio a {
+  font-size: 13px;
+  color: var(--accent);
+  text-decoration: underline;
+}
+
+/* ---------- Courts Near You ---------- */
+
+/* Search and "locate me" are two parallel ways to get a location, not a
+   form + an incidental extra button — stack them as a deliberate choice
+   instead of letting them wrap onto their own line only when they happen
+   not to fit. */
+.courts-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-bottom: 18px;
+  max-width: 480px;
+}
+
+.courts-locate-btn {
+  width: 100%;
+}
+
+.courts-search-form {
+  display: flex;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+}
+
+.courts-search-input-wrap {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+
+.courts-search-form input {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  color: var(--text);
+  padding: 10px 12px;
+  border-radius: 4px;
+  font-size: 14px;
+  font-family: var(--font-body);
+  width: 100%;
+}
+
+.courts-search-form input:focus {
+  border-color: var(--amber);
+}
+
+.courts-suggestions {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  box-shadow: 0 8px 24px rgba(23, 27, 31, 0.12);
+  z-index: 30;
+  overflow: hidden;
+}
+
+.courts-suggestion {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 10px 12px;
+  font-size: 13px;
+  color: var(--text);
+  background: none;
+  border: none;
+  font-family: var(--font-body);
+  cursor: pointer;
+}
+
+.courts-suggestion:hover {
+  background: var(--surface-raised);
+}
+
+.courts-controls-divider {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.courts-controls-divider::before,
+.courts-controls-divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--line);
+}
+
+.courts-place-name {
+  margin-bottom: 18px;
+}
+
+.courts-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(260px, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+
+.courts-map {
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+}
+
+.courts-list {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  max-height: 480px;
+  overflow-y: auto;
+}
+
+.court-list-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--line);
+  cursor: pointer;
+}
+
+.court-list-item:last-child {
+  border-bottom: none;
+}
+
+.court-list-name {
+  font-family: var(--font-display);
+  font-size: 14px;
+  text-transform: uppercase;
+  color: var(--text);
+}
+
+.court-list-meta {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-top: 2px;
+  text-transform: capitalize;
+}
+
+.court-list-address {
+  font-size: 12px;
+  color: var(--accent);
+  margin-top: 4px;
+}
+
+.court-list-distance {
+  font-family: var(--font-score);
+  font-size: 13px;
+  color: var(--accent);
+  white-space: nowrap;
+}
+
+@media (max-width: 860px) {
+  .courts-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Leaflet's default .leaflet-div-icon adds a white box + border meant for
+   plain text labels — our markers are already fully-drawn SVG/circles, so
+   strip that chrome back out. */
+.leaflet-div-icon {
+  background: transparent !important;
+  border: none !important;
+}
+
+.leaflet-container {
+  font-family: var(--font-body);
+}
+
+.leaflet-popup-content-wrapper {
+  border-radius: 8px;
+}
+
+/* ---------- Predictions page ---------- */
+
+.upcoming-date-group {
+  margin-bottom: 12px;
+}
+
+.upcoming-game-list {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.upcoming-game-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--line);
+}
+
+.upcoming-game-row:last-child {
+  border-bottom: none;
+}
+
+.upcoming-game-matchup {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-display);
+  font-size: 14px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  flex: 1;
+}
+
+.upcoming-game-team {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.upcoming-game-at {
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.upcoming-game-time {
+  font-family: var(--font-score);
+  font-size: 13px;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.upcoming-predict-btn {
+  padding: 8px 16px;
+  font-size: 11px;
+}
+
+/* ---------- Fantasy Matchup page ---------- */
+
+.fantasy-pickers {
+  display: flex;
+  align-items: flex-start;
+  gap: 20px;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+}
+
+.fantasy-picker {
+  flex: 1;
+  min-width: 220px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 18px;
+}
+
+.fantasy-picker-label {
+  font-family: var(--font-display);
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+  margin: 0 0 14px;
+}
+
+.fantasy-vs {
+  align-self: center;
+  font-family: var(--font-display);
+  font-size: 16px;
+  color: var(--accent);
+}
+
+.fantasy-simulate-btn {
+  display: block;
+  width: 100%;
+  max-width: 320px;
+  margin: 0 auto;
+}
+
+/* ---------- Track Record (prediction accuracy) page ---------- */
+
+.accuracy-summary {
+  display: flex;
+  gap: 16px;
+  margin-bottom: 24px;
+  flex-wrap: wrap;
+}
+
+.accuracy-stat {
+  flex: 1;
+  min-width: 140px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 18px;
+  text-align: center;
+}
+
+.accuracy-stat-value {
+  display: block;
+  font-family: var(--font-score);
+  font-size: 32px;
+  color: var(--accent);
+}
+
+.accuracy-stat-label {
+  display: block;
+  margin-top: 4px;
+  font-size: 12px;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.calibration-list {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 8px 18px;
+  margin-bottom: 12px;
+}
+
+.calibration-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.calibration-row:last-child {
+  border-bottom: none;
+}
+
+.calibration-label {
+  width: 70px;
+  font-family: var(--font-score);
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.calibration-bar-track {
+  flex: 1;
+  height: 8px;
+  background: var(--surface-raised);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.calibration-bar-fill {
+  height: 100%;
+  background: var(--accent);
+  border-radius: 999px;
+}
+
+.calibration-value {
+  width: 90px;
+  text-align: right;
+  font-family: var(--font-score);
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.accuracy-result.correct {
+  color: var(--win);
+}
+
+.accuracy-result.incorrect {
+  color: var(--loss);
+}
+
+.injury-report-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 16px;
+}
+
+.injury-team-card {
+  display: block;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 16px;
+  text-decoration: none;
+  color: inherit;
+  transition: border-color 0.15s ease;
+}
+
+.injury-team-card:hover {
+  border-color: var(--accent);
+}
+
+.injury-team-card-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.injury-team-card-logo {
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+}
+
+.injury-team-card-name {
+  font-family: var(--font-score);
+  font-size: 15px;
+}
+
+.injury-player-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.injury-player-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 13px;
+}
+
+.injury-player-name {
+  color: var(--text);
+}
+
+.injury-player-pos {
+  color: var(--text-muted);
+}
+
+.injury-status-badge {
+  flex-shrink: 0;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  padding: 2px 8px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.injury-status-badge.out {
+  background: rgba(209, 67, 44, 0.12);
+  color: var(--loss);
+}
+
+.injury-status-badge.day-to-day {
+  background: rgba(212, 160, 23, 0.12);
+  color: #b8860b;
+}
